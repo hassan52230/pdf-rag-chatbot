@@ -183,3 +183,9 @@ pytest
 - **Privacy:** document text is sent to OpenAI to create embeddings and answers. The PDFs themselves
   and the vector database stay on your machine and are excluded from git. Check that this fits
   your company's data policy before indexing confidential documents.
+
+## Author
+
+**Hassan Ghaffar** · GitHub: [@hassan52230](https://github.com/hassan52230)
+
+Questions, ideas or bug reports are welcome: open an issue on this repository.
