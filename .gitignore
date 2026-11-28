@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Your private documents and the local vector database
+data/docs/*
+!data/docs/.gitkeep
+chroma_db/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
