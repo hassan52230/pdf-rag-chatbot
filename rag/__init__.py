@@ -55,6 +55,7 @@ def build_chatbot() -> RAGChatbot:
         client=client,
         model=config.CHAT_MODEL,
         top_k=config.TOP_K,
+        min_score=config.MIN_SCORE,
         temperature=config.TEMPERATURE,
         history_turns=config.HISTORY_TURNS,
         rewrite_followups=config.REWRITE_FOLLOWUPS,

@@ -27,6 +27,9 @@ CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "200"))
 
 # Retrieval
 TOP_K = int(os.getenv("TOP_K", "5"))
+# Excerpts less similar than this (cosine, 0-1) are ignored. If none are left, the bot says it
+# couldn't find the answer without calling the LLM. Set to 0 to always use the top results.
+MIN_SCORE = float(os.getenv("MIN_SCORE", "0.2"))
 HISTORY_TURNS = int(os.getenv("HISTORY_TURNS", "3"))
 # Rewrite follow-up questions ("what about the second one?") into standalone
 # questions before searching, so retrieval still finds the right chunks.

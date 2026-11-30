@@ -43,6 +43,7 @@ class RAGChatbot:
         temperature: float = 0.0,
         history_turns: int = 3,
         rewrite_followups: bool = True,
+        min_score: float = 0.0,
     ):
         self.store = store
         self.client = client
@@ -51,6 +52,7 @@ class RAGChatbot:
         self.temperature = temperature
         self.history_turns = history_turns
         self.rewrite_followups = rewrite_followups
+        self.min_score = min_score
         self.history: List[Dict[str, str]] = []  # plain Q&A turns, without context
 
     def _chat(self, messages: List[Dict[str, str]]) -> str:
@@ -82,6 +84,12 @@ class RAGChatbot:
         results = self.store.search(query, self.top_k)
         if not results:
             return Answer("No documents are indexed yet. Add PDFs and run ingestion first.", [], query)
+
+        # Weak matches make the LLM guess; with nothing relevant, answer directly and skip the API call.
+        results = [r for r in results if r.score >= self.min_score]
+        if not results:
+            self.history += [{"role": "user", "content": question}, {"role": "assistant", "content": NOT_FOUND}]
+            return Answer(text=NOT_FOUND, sources=[], search_query=query)
 
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]
         messages += self._recent_history()

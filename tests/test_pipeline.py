@@ -2,7 +2,7 @@
 
 import pytest
 
-from rag.chatbot import RAGChatbot
+from rag.chatbot import NOT_FOUND, RAGChatbot
 from rag.ingest import ingest_path
 from rag.loader import load_pdf
 from rag.vector_store import VectorStore
@@ -83,6 +83,31 @@ def test_followups_are_rewritten(docs, store):
     client.reply = "What is the expense policy?"
     answer = bot.ask("And for expenses?")
     assert answer.search_query == "What is the expense policy?"
+
+
+def test_irrelevant_question_skips_the_llm(docs, store):
+    ingest_path(docs, store)
+    client = FakeOpenAI()
+    bot = RAGChatbot(store, client, rewrite_followups=False, min_score=0.5)
+
+    answer = bot.ask("quantum chromodynamics of neutron stars")
+
+    assert answer.text == NOT_FOUND and answer.sources == []
+    assert client.requests == []  # no API call made
+    assert bot.history[-1] == {"role": "assistant", "content": NOT_FOUND}
+
+
+def test_min_score_keeps_only_strong_excerpts(docs, store):
+    ingest_path(docs, store)
+    question = "How many vacation days do new employees get?"
+    scores = [r.score for r in store.search(question, 5)]
+    threshold = (scores[0] + scores[-1]) / 2
+    bot = RAGChatbot(store, FakeOpenAI(), rewrite_followups=False, min_score=threshold)
+
+    answer = bot.ask(question)
+
+    assert answer.sources and all(r.score >= threshold for r in answer.sources)
+    assert len(answer.sources) < len(scores)
 
 
 def test_empty_index_message(store):

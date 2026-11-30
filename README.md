@@ -157,6 +157,7 @@ Every setting is in `config.py` and can be overridden in `.env` or as an environ
 | `CHUNK_SIZE` | `1000` | Max characters per chunk |
 | `CHUNK_OVERLAP` | `200` | Characters shared between neighbouring chunks |
 | `TOP_K` | `5` | Chunks retrieved per question |
+| `MIN_SCORE` | `0.2` | Ignore chunks less similar than this; if none are left, reply "couldn't find" without an LLM call (0 = off) |
 | `HISTORY_TURNS` | `3` | Previous Q&A turns kept as context |
 | `REWRITE_FOLLOWUPS` | `true` | Rewrite follow-up questions before searching |
 | `DOCS_DIR` | `data/docs` | Where PDFs are read from / uploads saved |
